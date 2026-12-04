@@ -1,0 +1,63 @@
+name: Verify Splice Gitlinks on SDK 3.5.2
+
+on:
+  push:
+    branches: [verify/splice-gitlinks-sdk-3.5.2]
+
+permissions:
+  contents: read
+
+env:
+  DPM_SDK_VERSION: "3.5.2"
+  SDK_VERSION: "3.5.2"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache dpm SDK
+        uses: actions/cache@v4
+        with:
+          path: ~/.dpm/cache
+          key: dpm-${{ runner.os }}-${{ env.SDK_VERSION }}
+
+      - name: Install standalone dpm
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p gitlinks-cli
+          cd gitlinks-cli
+          curl -fsSL --retry 3 -o dpm.tar.gz https://github.com/digital-asset/dpm/releases/download/1.1.3/dpm-1.1.3-linux-amd64.tar.gz
+          echo "a0fee4ca05ad239d30fba2636b8857554f8046e0840a7d9369f547d9eb1a937c  dpm.tar.gz" | sha256sum -c -
+          tar -xzf dpm.tar.gz
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Install SDK and Splice DARs
+        run: |
+          dpm install "$SDK_VERSION"
+          dpm --version
+          "$HOME/.dpm/bin/dpm" --version
+          dpm install package
+
+      - name: Build all packages
+        run: dpm build --all
+
+      - name: Run Daml Script tests
+        working-directory: test
+        run: dpm test
+
+      - name: Compare with the original vendored build
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/mystic-baseline" f4624712a5be5a37fbeab5fb16d01329442314ed
+          (cd "$RUNNER_TEMP/mystic-baseline" && "$HOME/.dpm/bin/dpm" build --all)
+          python3 .github/scripts/verify-splice-gitlinks.py
