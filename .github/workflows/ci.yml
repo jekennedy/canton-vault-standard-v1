@@ -20,11 +20,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Cache dpm SDK
+      - name: Cache dpm SDK and Splice DARs
         uses: actions/cache@v4
         with:
           path: ~/.dpm/cache
-          key: dpm-${{ runner.os }}-${{ env.DPM_SDK_VERSION }}
+          key: dpm-${{ runner.os }}-${{ env.DPM_SDK_VERSION }}-${{ hashFiles('**/daml.yaml') }}
 
       - name: Install standalone dpm
         working-directory: ${{ runner.temp }}
