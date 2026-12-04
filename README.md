@@ -119,7 +119,8 @@ the roll nor the ledger grows with activity.
 Requires JDK 17, SDK 3.5.2, and a standalone [dpm](https://github.com/digital-asset/dpm/releases/tag/1.1.3) with Gitlinks support. CI uses dpm 1.1.3. Put the standalone executable on your PATH ahead of `~/.dpm/bin`. Installing SDK 3.5.2 writes its bundled dpm 1.0.21 there.
 
 ```sh
-dpm install 3.5.2
+export DPM_SDK_VERSION=3.5.2
+dpm install "$DPM_SDK_VERSION"
 dpm install package
 dpm build --all
 cd test && dpm test

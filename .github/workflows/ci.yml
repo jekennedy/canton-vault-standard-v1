@@ -6,7 +6,7 @@ on:
   pull_request:
 
 env:
-  SDK_VERSION: "3.5.2"
+  DPM_SDK_VERSION: "3.5.2"
 
 jobs:
   build-and-test:
@@ -24,7 +24,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.dpm/cache
-          key: dpm-${{ runner.os }}-${{ env.SDK_VERSION }}
+          key: dpm-${{ runner.os }}-${{ env.DPM_SDK_VERSION }}
 
       - name: Install standalone dpm
         working-directory: ${{ runner.temp }}
@@ -38,7 +38,7 @@ jobs:
 
       - name: Install SDK and Splice DARs
         run: |
-          dpm install "$SDK_VERSION"
+          dpm install "$DPM_SDK_VERSION"
           dpm install package
 
       - name: Build all packages

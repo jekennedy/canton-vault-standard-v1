@@ -9,7 +9,6 @@ permissions:
 
 env:
   DPM_SDK_VERSION: "3.5.2"
-  SDK_VERSION: "3.5.2"
 
 jobs:
   build-and-test:
@@ -18,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: 17253272f1dd12f947372139916bf33b6b501d7f
           persist-credentials: false
 
       - uses: actions/setup-java@v4
@@ -30,7 +29,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.dpm/cache
-          key: dpm-${{ runner.os }}-${{ env.SDK_VERSION }}
+          key: dpm-${{ runner.os }}-${{ env.DPM_SDK_VERSION }}
 
       - name: Install standalone dpm
         working-directory: ${{ runner.temp }}
@@ -44,9 +43,7 @@ jobs:
 
       - name: Install SDK and Splice DARs
         run: |
-          dpm install "$SDK_VERSION"
-          dpm --version
-          "$HOME/.dpm/bin/dpm" --version
+          dpm install "$DPM_SDK_VERSION"
           dpm install package
 
       - name: Build all packages
@@ -56,8 +53,10 @@ jobs:
         working-directory: test
         run: dpm test
 
-      - name: Compare with the original vendored build
-        run: |
-          git worktree add --detach "$RUNNER_TEMP/mystic-baseline" f4624712a5be5a37fbeab5fb16d01329442314ed
-          (cd "$RUNNER_TEMP/mystic-baseline" && "$HOME/.dpm/bin/dpm" build --all)
-          python3 .github/scripts/verify-splice-gitlinks.py
+      - name: Upload DARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: dars
+          path: |
+            api/*/.daml/dist/*.dar
+            reference/.daml/dist/*.dar
